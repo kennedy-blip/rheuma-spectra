@@ -32,14 +32,18 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Setup Java JDK 21 & Android SDK for Capacitor 6 Gradle
+      - name: Setup Java JDK 21 for Capacitor 6 Android Gradle
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Android SDK Command-Line Tools
-        uses: android-actions/setup-android@v3
+      - name: Configure Pre-Installed Ubuntu Runner Android SDK & Licenses
+        run: |
+          export ANDROID_HOME="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
 
       - name: Install Dependencies & Build Offline Static Web Bundle
         env:
@@ -60,7 +64,7 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Compile Android APK via Gradle & Stage Release Checksum
+      - name: Compile Android APK via Gradle
         working-directory: android
         run: |
           chmod +x gradlew
@@ -72,6 +76,23 @@ jobs:
           APK_SOURCE=$(find android/app/build/outputs/apk -name "*.apk" | head -n 1)
           cp "$APK_SOURCE" static/releases/rheuma-spectra-v31.0.0.apk
           sha256sum static/releases/rheuma-spectra-v31.0.0.apk > static/releases/rheuma-spectra-v31.0.0.apk.sha256
+          python3 -c "
+          import hashlib, json, os
+          apk_file = 'static/releases/rheuma-spectra-v31.0.0.apk'
+          raw = open(apk_file, 'rb').read()
+          sha = hashlib.sha256(raw).hexdigest()
+          json.dump({
+            'appId': 'com.rheumaspectra.clinical',
+            'releaseTag': 'v31.0.0',
+            'versionName': '31.0.0-polyglot',
+            'fileName': 'rheuma-spectra-v31.0.0.apk',
+            'staticUrl': '/releases/rheuma-spectra-v31.0.0.apk',
+            'githubReleaseTagUrl': 'https://github.com/kennedy-blip/rheuma-spectra/releases/tag/v31.0.0',
+            'githubReleaseDownloadUrl': 'https://github.com/kennedy-blip/rheuma-spectra/releases/download/v31.0.0/rheuma-spectra-v31.0.0.apk',
+            'sizeBytes': len(raw),
+            'sha256': sha
+          }, open('static/releases/release-manifest.json', 'w'), indent=2)
+          "
 
       - name: Upload Compiled RHEUMA-SPECTRA Android APK Workflow Artifact
         uses: actions/upload-artifact@v4
@@ -80,8 +101,9 @@ jobs:
           path: |
             static/releases/rheuma-spectra-v31.0.0.apk
             static/releases/rheuma-spectra-v31.0.0.apk.sha256
+            static/releases/release-manifest.json
 
-      - name: Publish / Update GitHub Release Tag v31.0.0 with APK Assets
+      - name: Publish / Update GitHub Release Tag v31.0.0 with Native APK Assets
         if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -91,11 +113,13 @@ jobs:
             gh release upload "$TAG_NAME" \
               static/releases/rheuma-spectra-v31.0.0.apk \
               static/releases/rheuma-spectra-v31.0.0.apk.sha256 \
+              static/releases/release-manifest.json \
               --clobber
           else
             gh release create "$TAG_NAME" \
               static/releases/rheuma-spectra-v31.0.0.apk \
               static/releases/rheuma-spectra-v31.0.0.apk.sha256 \
+              static/releases/release-manifest.json \
               --title "RHEUMA-SPECTRA v31.0.0 — Native Android Capacitor APK" \
               --notes "Standalone offline-capable Native Android APK (com.rheumaspectra.clinical) with 48 kHz UNPROCESSED VAG Stethoscope, 200 Hz 3-Axis IMU Schober/Knee Goniometer, Camera2 D65 CIELAB Raynaud's Scanner, Van 't Hoff MSU Gout Thermodynamics, and 5-Store IndexedDB Vault."
           fi

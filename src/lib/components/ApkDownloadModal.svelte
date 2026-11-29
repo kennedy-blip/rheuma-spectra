@@ -12,8 +12,8 @@
   const githubReleaseAssetUrl = `https://github.com/kennedy-blip/rheuma-spectra/releases/download/${releaseTag}/${apkFileName}`;
 
   let apkOriginUrl = apkRelativePath;
-  let sha256Hash = 'fdc10d61398820bea0caa6e075b437364bf78c4d280775e8ecc5354ef891737b';
-  let manifestSizeBytes = 131395;
+  let sha256Hash = '3af67bd07d1809fba38cc6a2693564aaa58ff9ab1148afaabf3ea684a27d155b';
+  let manifestSizeBytes = 4022461;
   let downloadProgressPct = 0;
   let downloadState = 'idle'; // idle | streaming | completed
   let downloadSourceLabel = 'Bundled Release APK (/releases/rheuma-spectra-v31.0.0.apk)';

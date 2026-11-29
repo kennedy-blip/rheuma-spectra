@@ -1,0 +1,101 @@
+name: Build, Bundle & Publish Native Android APK Release (RHEUMA-SPECTRA v31.0.0)
+
+on:
+  push:
+    branches: [main, 'arena/**']
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build-and-release-apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout RHEUMA-SPECTRA Polyglot Repository
+        uses: actions/checkout@v4
+
+      - name: Verify Zero-TypeScript Architecture Gate
+        run: |
+          TS_FILES=$(find . -not -path './node_modules/*' -not -path './.git/*' \( -name '*.ts' -o -name '*.tsx' -o -name 'tsconfig.json' \))
+          if [ -n "$TS_FILES" ]; then
+            echo "ERROR: TypeScript files detected in 0.0% TypeScript Champion Stack A:"
+            echo "$TS_FILES"
+            exit 1
+          fi
+          echo "Verified 0.0% TypeScript."
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java JDK 21 & Android SDK for Capacitor 6 Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK Command-Line Tools
+        uses: android-actions/setup-android@v3
+
+      - name: Install Dependencies & Build Offline Static Web Bundle
+        env:
+          CAPACITOR_BUILD: '1'
+        run: |
+          npm ci
+          npm run build
+
+      - name: Initialize & Sync Capacitor Android Platform + Custom Kotlin Plugins
+        run: |
+          if [ ! -f "android/gradlew" ]; then
+            mkdir -p /tmp/rheuma_plugins_backup
+            cp android/app/src/main/java/com/rheumaspectra/plugins/*.kt /tmp/rheuma_plugins_backup/
+            rm -rf android
+            npx cap add android
+            mkdir -p android/app/src/main/java/com/rheumaspectra/plugins
+            cp /tmp/rheuma_plugins_backup/*.kt android/app/src/main/java/com/rheumaspectra/plugins/
+          fi
+          npx cap sync android
+
+      - name: Compile Android APK via Gradle & Stage Release Checksum
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Copy Compiled APK & Generate SHA-256 Verification Manifest
+        run: |
+          mkdir -p static/releases
+          APK_SOURCE=$(find android/app/build/outputs/apk -name "*.apk" | head -n 1)
+          cp "$APK_SOURCE" static/releases/rheuma-spectra-v31.0.0.apk
+          sha256sum static/releases/rheuma-spectra-v31.0.0.apk > static/releases/rheuma-spectra-v31.0.0.apk.sha256
+
+      - name: Upload Compiled RHEUMA-SPECTRA Android APK Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rheuma-spectra-v31.0.0-android-apk
+          path: |
+            static/releases/rheuma-spectra-v31.0.0.apk
+            static/releases/rheuma-spectra-v31.0.0.apk.sha256
+
+      - name: Publish / Update GitHub Release Tag v31.0.0 with APK Assets
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="v31.0.0"
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" \
+              static/releases/rheuma-spectra-v31.0.0.apk \
+              static/releases/rheuma-spectra-v31.0.0.apk.sha256 \
+              --clobber
+          else
+            gh release create "$TAG_NAME" \
+              static/releases/rheuma-spectra-v31.0.0.apk \
+              static/releases/rheuma-spectra-v31.0.0.apk.sha256 \
+              --title "RHEUMA-SPECTRA v31.0.0 — Native Android Capacitor APK" \
+              --notes "Standalone offline-capable Native Android APK (com.rheumaspectra.clinical) with 48 kHz UNPROCESSED VAG Stethoscope, 200 Hz 3-Axis IMU Schober/Knee Goniometer, Camera2 D65 CIELAB Raynaud's Scanner, Van 't Hoff MSU Gout Thermodynamics, and 5-Store IndexedDB Vault."
+          fi

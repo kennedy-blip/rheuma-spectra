@@ -1,0 +1,25 @@
+{
+  "name": "rheuma-spectra",
+  "version": "31.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RHEUMA-SPECTRA — Acoustic Joint Vibroarthrography (VAG & KL Grade 0–IV) Stethoscope, 21-Joint Hand Goniometer & DAS28-ESR/CRP Synovitis Mapper, WebGL2 Raynaud's Triphasic Digital Vasospasm Scanner, Gout MSU Crystallization Thermodynamics & Biologic Infusion Quote Auditor",
+  "scripts": {
+    "dev": "vite dev --host 0.0.0.0",
+    "build": "svelte-kit sync && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "check:zero-ts": "node -e \"import('fs').then(fs => { const walk = d => fs.readdirSync(d, {withFileTypes:true}).flatMap(e => ['node_modules','.git','.svelte-kit','build','dist','.vercel'].includes(e.name) ? [] : e.isDirectory() ? walk(d+'/'+e.name) : [d+'/'+e.name]); const files = walk('.'); const bad = files.filter(f => f.endsWith('.ts') || f.endsWith('.tsx') || f.endsWith('tsconfig.json')); if (bad.length) { console.error('TS FOUND:', bad); process.exit(1); } console.log('0.0% TypeScript Verified across', files.length, 'files'); })\""
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "^3.0.6",
+    "@sveltejs/adapter-vercel": "^5.5.0",
+    "@sveltejs/kit": "^2.15.0",
+    "@sveltejs/vite-plugin-svelte": "^3.1.2",
+    "svelte": "^4.2.19",
+    "vite": "^5.4.11"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  }
+}

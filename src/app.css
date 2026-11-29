@@ -1,0 +1,431 @@
+:root,
+[data-theme='obsidian'] {
+  --bg-canvas: #070d18;
+  --surface-deck: rgba(10, 16, 28, 0.70);
+  --surface-card: rgba(14, 23, 39, 0.68);
+  --surface-card-hover: rgba(19, 31, 52, 0.80);
+  --surface-elevated: rgba(8, 15, 27, 0.90);
+  --surface-input: rgba(7, 13, 24, 0.78);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-emerald: #10b981;
+  --accent-cyan: #06b6d4;
+  --accent-coral: #f43f5e;
+  --accent-amber: #f59e0b;
+  --accent-violet: #8b5cf6;
+  --border-glass: rgba(148, 163, 184, 0.18);
+  --specular-top: rgba(255, 255, 255, 0.24);
+  --glass-blur: blur(22px) saturate(185%);
+  --shadow-card: 0 18px 42px -12px rgba(2, 6, 23, 0.68);
+  --cursor-angle: 135deg;
+}
+
+[data-theme='daylight'] {
+  --bg-canvas: #f8fafc;
+  --surface-deck: rgba(255, 255, 255, 0.84);
+  --surface-card: rgba(255, 255, 255, 0.88);
+  --surface-card-hover: rgba(248, 250, 252, 0.96);
+  --surface-elevated: rgba(255, 255, 255, 0.96);
+  --surface-input: rgba(241, 245, 249, 0.92);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --accent-emerald: #0d9488;
+  --accent-cyan: #0284c7;
+  --accent-coral: #e11d48;
+  --accent-amber: #d97706;
+  --accent-violet: #6d28d9;
+  --border-glass: rgba(15, 23, 42, 0.12);
+  --specular-top: rgba(255, 255, 255, 0.95);
+  --glass-blur: blur(20px) saturate(160%);
+  --shadow-card: 0 14px 34px -10px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme='polarized'] {
+  --bg-canvas: #2b0621;
+  --surface-deck: rgba(43, 8, 34, 0.74);
+  --surface-card: rgba(56, 11, 44, 0.72);
+  --surface-card-hover: rgba(74, 15, 58, 0.84);
+  --surface-elevated: rgba(34, 6, 27, 0.94);
+  --surface-input: rgba(28, 4, 22, 0.84);
+  --text-primary: #fdf4ff;
+  --text-secondary: #f5d0fe;
+  --text-muted: #d946ef;
+  --accent-emerald: #facc15;
+  --accent-cyan: #38bdf8;
+  --accent-coral: #fb7185;
+  --accent-amber: #fde047;
+  --accent-violet: #e879f9;
+  --border-glass: rgba(250, 204, 21, 0.26);
+  --specular-top: rgba(254, 240, 138, 0.32);
+  --glass-blur: blur(22px) saturate(195%);
+  --shadow-card: 0 20px 46px -12px rgba(18, 2, 14, 0.82);
+}
+
+[data-theme='ecoglass'] {
+  --bg-canvas: #0d1624;
+  --surface-deck: #0f1b2d;
+  --surface-card: #132238;
+  --surface-card-hover: #182b46;
+  --surface-elevated: #0b1422;
+  --surface-input: #0a121e;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-emerald: #10b981;
+  --accent-cyan: #06b6d4;
+  --accent-coral: #f43f5e;
+  --accent-amber: #f59e0b;
+  --accent-violet: #8b5cf6;
+  --border-glass: rgba(148, 163, 184, 0.24);
+  --specular-top: rgba(255, 255, 255, 0.08);
+  --glass-blur: none;
+  --shadow-card: 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Layer 0 WebGL2 Underlay */
+.webgl-underlay-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* SVG Anodized Film-Grain Overlay (3.5% opacity) */
+.film-grain-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 2;
+  opacity: 0.035;
+  pointer-events: none;
+}
+
+/* Layer 1 Primary Frosted Glass Workspace Deck + Depth Push on Modal Open */
+.workstation-shell {
+  position: relative;
+  z-index: 3;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), filter 0.36s ease, border-radius 0.36s ease;
+  transform-origin: center top;
+}
+
+.workstation-shell.depth-pushed {
+  transform: scale(0.94);
+  border-radius: 28px;
+  filter: brightness(0.68);
+  overflow: hidden;
+}
+
+/* Refractive Dispersion Border + Inner Top Specular Catch-Light */
+.glass-deck {
+  background: var(--surface-deck);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-glass);
+  box-shadow: inset 0 1px 0 0 var(--specular-top), var(--shadow-card);
+  border-radius: 22px;
+}
+
+.glass-card {
+  position: relative;
+  background:
+    linear-gradient(var(--surface-card), var(--surface-card)) padding-box,
+    conic-gradient(
+      from var(--cursor-angle),
+      rgba(6, 182, 212, 0.42),
+      rgba(148, 163, 184, 0.14),
+      rgba(16, 185, 129, 0.38),
+      rgba(244, 63, 94, 0.24),
+      rgba(6, 182, 212, 0.42)
+    ) border-box;
+  border: 1px solid transparent;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 1px 0 0 var(--specular-top), var(--shadow-card);
+  border-radius: 18px;
+  padding: 1.1rem 1.2rem;
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15), background-color 0.2s ease;
+}
+
+.glass-card.tactile:hover {
+  transform: translateY(-3px) scale(1.008);
+}
+
+.glass-card.tactile:active {
+  transform: scale(0.985);
+}
+
+/* Clinical Typography & Monospace Telemetry */
+.mono {
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.section-eyebrow {
+  font-size: 0.70rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.module-title {
+  margin: 0.25rem 0 0.35rem;
+  font-size: clamp(1.18rem, 1.8vw, 1.52rem);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+}
+
+.module-subtitle {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* Preset Simulator Pills */
+.preset-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.85rem 0 1rem;
+}
+
+.preset-btn {
+  appearance: none;
+  border: 1px solid var(--border-glass);
+  background: var(--surface-input);
+  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 0.44rem 0.85rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  transition: all 0.18s ease;
+}
+
+.preset-btn:hover {
+  border-color: var(--accent-cyan);
+  transform: translateY(-1px);
+}
+
+.preset-btn.active {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.26), rgba(16, 185, 129, 0.24));
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 18px rgba(6, 182, 212, 0.26);
+}
+
+.action-btn {
+  appearance: none;
+  border: 1px solid rgba(6, 182, 212, 0.45);
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.24), rgba(16, 185, 129, 0.24));
+  color: var(--text-primary);
+  border-radius: 11px;
+  padding: 0.52rem 0.92rem;
+  font-size: 0.79rem;
+  font-weight: 650;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.action-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent-emerald);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.22);
+}
+
+.action-btn:active {
+  transform: scale(0.96);
+}
+
+.action-btn.coral {
+  border-color: rgba(244, 63, 94, 0.55);
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.26), rgba(245, 158, 11, 0.2));
+}
+
+/* Status & Clinical Stratification Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.70rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid var(--border-glass);
+}
+
+.badge.emerald {
+  background: rgba(16, 185, 129, 0.16);
+  color: var(--accent-emerald);
+  border-color: rgba(16, 185, 129, 0.42);
+}
+
+.badge.cyan {
+  background: rgba(6, 182, 212, 0.16);
+  color: var(--accent-cyan);
+  border-color: rgba(6, 182, 212, 0.42);
+}
+
+.badge.amber {
+  background: rgba(245, 158, 11, 0.16);
+  color: var(--accent-amber);
+  border-color: rgba(245, 158, 11, 0.42);
+}
+
+.badge.coral {
+  background: rgba(244, 63, 94, 0.18);
+  color: var(--accent-coral);
+  border-color: rgba(244, 63, 94, 0.48);
+}
+
+/* Form Controls */
+input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
+}
+
+select,
+input[type='number'],
+input[type='text'] {
+  background: var(--surface-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-glass);
+  border-radius: 9px;
+  padding: 0.42rem 0.62rem;
+  font-size: 0.80rem;
+}
+
+/* Responsive Grid Layouts */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 1040px) {
+  .grid-2,
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.metric-kpi {
+  background: var(--surface-input);
+  border: 1px solid var(--border-glass);
+  border-radius: 13px;
+  padding: 0.72rem 0.85rem;
+}
+
+.metric-kpi .kpi-label {
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-secondary);
+}
+
+.metric-kpi .kpi-value {
+  font-size: 1.24rem;
+  font-weight: 760;
+  margin-top: 0.2rem;
+}
+
+.metric-kpi .kpi-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 0.16rem;
+}
+
+/* Modal Backdrop (Layer 3) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(3, 7, 16, 0.64);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal-panel {
+  width: min(780px, 96vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-glass);
+  box-shadow: inset 0 1px 0 0 var(--specular-top), 0 28px 70px rgba(0, 0, 0, 0.75);
+  border-radius: 24px;
+  padding: 1.4rem 1.5rem;
+}
+
+/* Printable Physician & Prior-Authorization Report Styles */
+@media print {
+  .webgl-underlay-canvas,
+  .film-grain-overlay,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .glass-card,
+  .glass-deck {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+}

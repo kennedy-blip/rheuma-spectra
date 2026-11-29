@@ -1,0 +1,30 @@
+{
+  "appId": "com.rheumaspectra.clinical",
+  "appName": "RHEUMA-SPECTRA",
+  "webDir": "build",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "plugins": {
+    "RheumaVagImu": {
+      "sampleRateHz": 48000,
+      "audioSource": "UNPROCESSED",
+      "imuRateHz": 200,
+      "enableSchoberDualPoint": true
+    },
+    "RheumaRaynaudsCamera": {
+      "whiteBalanceMode": "D65_CALIBRATED_LOCK",
+      "exposureLock": true,
+      "torchIntensity": 0.72,
+      "phalangealZones": 4
+    }
+  },
+  "android": {
+    "minWebViewVersion": 95,
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

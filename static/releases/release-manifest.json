@@ -1,0 +1,11 @@
+{
+  "appId": "com.rheumaspectra.clinical",
+  "releaseTag": "v31.0.0",
+  "versionName": "31.0.0-polyglot",
+  "fileName": "rheuma-spectra-v31.0.0.apk",
+  "staticUrl": "/releases/rheuma-spectra-v31.0.0.apk",
+  "githubReleaseTagUrl": "https://github.com/kennedy-blip/rheuma-spectra/releases/tag/v31.0.0",
+  "githubReleaseDownloadUrl": "https://github.com/kennedy-blip/rheuma-spectra/releases/download/v31.0.0/rheuma-spectra-v31.0.0.apk",
+  "sizeBytes": 131395,
+  "sha256": "fdc10d61398820bea0caa6e075b437364bf78c4d280775e8ecc5354ef891737b"
+}
